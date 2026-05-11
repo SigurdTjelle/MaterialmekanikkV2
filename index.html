@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>TKT4135 — Materialmekanikk</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap');
+  :root{--bg:#F5F2EC;--card:#FDFCF9;--ink:#1A1714;--ink2:#6B6560;--ink3:#A09B96;--rule:#E2DDD7;--green:#1D7A56;--green-bg:#EAF5EF;--red:#9A2B1E;--red-bg:#FAECEA}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--ink);min-height:100vh}
+  #loading{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:1rem;color:var(--ink3);font-size:14px}
+  .spinner{width:28px;height:28px;border:2px solid var(--rule);border-top-color:var(--ink3);border-radius:50%;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  header{padding:1.25rem 1.25rem 0;border-bottom:1px solid var(--rule);background:var(--card);position:sticky;top:0;z-index:10}
+  .header-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.75rem}
+  h1{font-family:'DM Serif Display',serif;font-size:18px;font-weight:400;letter-spacing:-.01em}
+  .session-count{font-size:12px;color:var(--ink3)}
+  .boxes-row{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding-bottom:1rem}
+  .box{text-align:center;padding:6px 0;border-radius:8px;background:var(--bg)}
+  .box-num{font-size:18px;font-weight:500;line-height:1}
+  .box-lbl{font-size:10px;color:var(--ink3);margin-top:3px}
+  .progress-wrap{height:3px;background:var(--rule)}
+  .progress-fill{height:3px;transition:width .4s ease}
+  main{padding:1.25rem}
+  .meta-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;font-size:12px;color:var(--ink3)}
+  .topic-badge{font-size:11px;padding:3px 10px;border-radius:99px;border:1px solid currentColor;opacity:.75}
+  .flashcard{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:1.5rem 1.25rem 1.25rem;margin-bottom:1.25rem;min-height:160px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.04);position:relative}
+  .freq-badge{position:absolute;top:1rem;right:1rem;font-size:11px;font-weight:500;background:var(--bg);border:1px solid var(--rule);color:var(--ink3);border-radius:99px;padding:2px 8px;line-height:1.4}
+  .freq-high{background:#FFF3E0;border-color:#FFB74D;color:#8B5E00}
+  .freq-very-high{background:#FFEBEE;border-color:#EF9A9A;color:#7B1515}
+  .card-q{font-size:15px;line-height:1.65;color:var(--ink);flex:1;margin-bottom:1.25rem;padding-right:2.5rem}
+  .card-foot{display:flex;justify-content:space-between;align-items:center}
+  .card-src{font-size:11px;color:var(--ink3);font-style:italic}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+  .btn{padding:15px;border-radius:10px;border:1.5px solid var(--rule);background:var(--card);font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:background .12s,transform .08s;color:var(--ink);width:100%}
+  .btn:active{transform:scale(.97)}
+  .btn-true{border-color:var(--green);color:var(--green)}.btn-true:hover{background:var(--green-bg)}
+  .btn-false{border-color:var(--red);color:var(--red)}.btn-false:hover{background:var(--red-bg)}
+  .feedback{border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem;font-size:14px;line-height:1.65;animation:fadein .2s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+  .feedback.ok{background:var(--green-bg);color:#0D4D34;border:1px solid #A3D4BA}
+  .feedback.no{background:var(--red-bg);color:#5C1910;border:1px solid #E8A89E}
+  .fb-label{font-weight:500;font-size:13px;margin-bottom:.4rem}
+  .next-btn{width:100%;padding:14px;border-radius:10px;background:var(--ink);color:var(--bg);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:opacity .12s;margin-bottom:.75rem}
+  .next-btn:hover{opacity:.85}.next-btn:active{opacity:.7}
+  .hint-text{font-size:11px;color:var(--ink3);text-align:center}
+  .done-wrap{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:2rem 1.25rem;text-align:center;margin-bottom:1.25rem;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+  .done-title{font-family:'DM Serif Display',serif;font-size:22px;font-weight:400;margin-bottom:.25rem}
+  .done-score{font-size:48px;font-weight:500;color:var(--green);line-height:1.1;margin:.75rem 0}
+  .done-sub{font-size:13px;color:var(--ink2);margin-bottom:1.5rem}
+  .done-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.5rem}
+  .done-stat{background:var(--bg);border-radius:10px;padding:.875rem;text-align:center}
+  .done-stat-num{font-size:22px;font-weight:500}
+  .done-stat-lbl{font-size:11px;color:var(--ink3);margin-top:3px}
+  .restart-btn{width:100%;padding:14px;border-radius:10px;background:var(--ink);color:var(--bg);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:opacity .12s;margin-bottom:.75rem}
+  .restart-btn:hover{opacity:.85}
+  .reset-link{font-size:12px;color:var(--ink3);text-align:center;display:block;cursor:pointer;text-decoration:underline;background:none;border:none;font-family:'DM Sans',sans-serif;width:100%}
+  .error-box{background:var(--red-bg);border:1px solid #E8A89E;border-radius:12px;padding:1.25rem;margin:1.25rem;font-size:14px;color:#5C1910;line-height:1.6}
+  .error-box strong{display:block;margin-bottom:.5rem;font-weight:500}
+</style>
+</head>
+<body>
+
+<div id="loading"><div class="spinner"></div><span>Laster spørsmål...</span></div>
+
+<div id="app" style="display:none">
+  <header>
+    <div class="header-top">
+      <h1>TKT4135 Materialmekanikk</h1>
+      <span class="session-count" id="session-count"></span>
+    </div>
+    <div class="boxes-row" id="boxes-row"></div>
+  </header>
+  <div class="progress-wrap"><div class="progress-fill" id="progress-fill"></div></div>
+  <main id="main"></main>
+</div>
+
+<script>
+const KEY="leitner_tkt4135_v3";
+const INTERVALS=[0,1,3,7,14];
+const BOX_COLORS=["#C0392B","#D68910","#A0522D","#1D7A56","#2B4FBF"];
+const TOPIC_COLORS={"Elastisitet":"#2B4FBF","Plastisitet":"#1D7A56","Spenning":"#9A2B1E","FEM":"#6B3FA0","Viskoelastisitet":"#B03060","Viskoplastisitet":"#8B6914","Termoelastisitet":"#2E7D32"};
+
+let QS=[],state,sessionQ=[],sIdx=0,sOk=0,sNo=0,repeat=[],answered=false,curCard=null,done=false;
+
+function parseCSVLine(line){
+  const res=[];let cur="",inQ=false;
+  for(let i=0;i<line.length;i++){
+    const c=line[i];
+    if(c==='"'&&!inQ){inQ=true}
+    else if(c==='"'&&inQ&&line[i+1]==='"'){cur+='"';i++}
+    else if(c==='"'&&inQ){inQ=false}
+    else if(c===','&&!inQ){res.push(cur);cur=""}
+    else{cur+=c}
+  }
+  res.push(cur);return res;
+}
+
+function parseCSV(text){
+  const lines=text.trim().split("\n");
+  const headers=parseCSVLine(lines[0]).map(h=>h.trim());
+  return lines.slice(1).filter(l=>l.trim()).map(line=>{
+    const vals=parseCSVLine(line);
+    const obj={};
+    headers.forEach((h,i)=>obj[h]=(vals[i]||"").trim());
+    obj.id=parseInt(obj.id);
+    obj.answer=obj.answer.toLowerCase()==="true";
+    obj.start_box=parseInt(obj.start_box)||1;
+    obj.frequency=parseInt(obj.frequency)||1;
+    return obj;
+  });
+}
+
+function today(){return Math.floor(Date.now()/86400000)}
+function loadState(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}return null}
+function saveState(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+function initState(){
+  const cards={};
+  QS.forEach(q=>{cards[q.id]={box:q.start_box,due:0,seen:0,correct:0}});
+  return{cards,sessions:0};
+}
+
+function mergeNewQuestions(){
+  QS.forEach(q=>{
+    if(!state.cards[q.id]){
+      // New question: use start_box from CSV, preserve all existing cards
+      state.cards[q.id]={box:q.start_box,due:0,seen:0,correct:0};
+    }
+  });
+}
+
+function isDue(cs){return today()>=cs.due}
+
+function shuffle(a){
+  const b=[...a];
+  for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}
+  return b;
+}
+
+function interleave(cards){
+  const byT={};
+  cards.forEach(c=>{if(!byT[c.topic])byT[c.topic]=[];byT[c.topic].push(c)});
+  const topics=Object.keys(byT);
+  topics.forEach(t=>{byT[t]=shuffle(byT[t])});
+  const res=[];let s=0;
+  while(res.length<cards.length&&s++<10000){
+    const last=res.length?res[res.length-1].topic:null;
+    const avail=topics.filter(t=>byT[t].length&&t!==last);
+    const pool=avail.length?avail:topics.filter(t=>byT[t].length);
+    if(!pool.length)break;
+    const ch=pool[Math.floor(Math.random()*pool.length)];
+    res.push(byT[ch].shift());
+  }
+  return res;
+}
+
+function buildSession(){
+  const boxWeights=[5,3,2,1,0];
+  let pool=[];
+  const byBox=[[],[],[],[],[]];
+  QS.forEach(q=>{const cs=state.cards[q.id];if(cs)byBox[Math.min(4,cs.box-1)].push(q)});
+  byBox.forEach((arr,i)=>{
+    if(boxWeights[i]>0){
+      const due=arr.filter(q=>isDue(state.cards[q.id]));
+      const notDue=arr.filter(q=>!isDue(state.cards[q.id]));
+      pool.push(...due);
+      if(due.length<4&&i<2)pool.push(...shuffle(notDue).slice(0,4-due.length));
+    }
+  });
+  // Prioritise by frequency (higher = more important = shown first)
+  pool.sort((a,b)=>b.frequency-a.frequency);
+  pool=pool.slice(0,25);
+  return interleave(pool);
+}
+
+function freqBadge(freq){
+  const cls=freq>=5?"freq-badge freq-very-high":freq>=3?"freq-badge freq-high":"freq-badge";
+  return `<span class="${cls}" title="Gitt ${freq} gang${freq>1?"er":""} på eksamen">×${freq}</span>`;
+}
+
+function getBoxCounts(){
+  const c=[0,0,0,0,0];
+  QS.forEach(q=>{const cs=state.cards[q.id];if(cs)c[Math.min(4,cs.box-1)]++});
+  return c;
+}
+
+function render(){
+  const bc=getBoxCounts();
+  const mastered=bc[4];
+  const mastPct=Math.round((mastered/QS.length)*100);
+
+  document.getElementById("session-count").textContent="Økt "+state.sessions;
+  document.getElementById("boxes-row").innerHTML=bc.map((n,i)=>
+    `<div class="box"><div class="box-num" style="color:${BOX_COLORS[i]}">${n}</div><div class="box-lbl">Boks ${i+1}</div></div>`
+  ).join("");
+
+  const pf=document.getElementById("progress-fill");
+  pf.style.width=mastPct+"%";
+  pf.style.background=mastPct<40?"#C0392B":mastPct<70?"#D68910":"#1D7A56";
+
+  const main=document.getElementById("main");
+  if(done){renderDone(main,mastered);return}
+
+  curCard=sessionQ[sIdx];
+  if(!curCard){done=true;render();return}
+
+  const q=curCard;
+  const total=sessionQ.length;
+  const cs=state.cards[q.id];
+  const tc=TOPIC_COLORS[q.topic]||"#666";
+
+  if(!answered){
+    main.innerHTML=`
+      <div class="meta-row">
+        <span>${sIdx+1} / ${total} &nbsp;·&nbsp; ${sOk} ✓ ${sNo} ✗</span>
+        <span class="topic-badge" style="color:${tc}">${q.topic}</span>
+      </div>
+      <div class="flashcard">
+        ${freqBadge(q.frequency)}
+        <p class="card-q">${q.question}</p>
+        <div class="card-foot">
+          <span class="card-src">Eksamen ${q.year} · nr. ${q.nr}</span>
+          <span style="font-size:11px;color:var(--ink3)">Boks ${cs?cs.box:q.start_box}</span>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-true" onclick="submitAnswer(true)">Sant</button>
+        <button class="btn btn-false" onclick="submitAnswer(false)">Usant</button>
+      </div>
+      <p class="hint-text">×N = antall ganger spørsmålet er gitt på eksamen</p>`;
+  } else {
+    const ok=q._ok;
+    const newBox=state.cards[q.id].box;
+    main.innerHTML=`
+      <div class="meta-row">
+        <span>${sIdx+1} / ${total} &nbsp;·&nbsp; ${sOk} ✓ ${sNo} ✗</span>
+        <span class="topic-badge" style="color:${tc}">${q.topic}</span>
+      </div>
+      <div class="flashcard">
+        ${freqBadge(q.frequency)}
+        <p class="card-q">${q.question}</p>
+        <div class="card-foot"><span class="card-src">Eksamen ${q.year} · nr. ${q.nr}</span></div>
+      </div>
+      <div class="feedback ${ok?"ok":"no"}">
+        <div class="fb-label">${ok
+          ?"✓ Riktig — kort er nå i boks "+newBox
+          :"✗ Feil — riktig svar: "+(q.answer?"Sant":"Usant")+". Tilbake til boks 1."}</div>
+        ${q.explanation}
+      </div>
+      <button class="next-btn" onclick="next()">${sIdx+1<total||repeat.length?"Neste spørsmål →":"Fullfør økt →"}</button>`;
+  }
+}
+
+function renderDone(main,mastered){
+  const tot=sOk+sNo;
+  const pct=tot?Math.round((sOk/tot)*100):0;
+  const notDue=QS.filter(q=>state.cards[q.id]&&!isDue(state.cards[q.id])).length;
+  main.innerHTML=`
+    <div class="done-wrap">
+      <div class="done-title">Økt fullført</div>
+      <div class="done-score">${pct}%</div>
+      <div class="done-sub">${sOk} av ${tot} riktige denne økten</div>
+      <div class="done-stats">
+        <div class="done-stat"><div class="done-stat-num" style="color:#1D7A56">${mastered}</div><div class="done-stat-lbl">Mestret (boks 5)</div></div>
+        <div class="done-stat"><div class="done-stat-num" style="color:#888">${notDue}</div><div class="done-stat-lbl">Ikke forfalt ennå</div></div>
+      </div>
+    </div>
+    <button class="restart-btn" onclick="startSession()">Start ny økt</button>
+    <button class="reset-link" onclick="resetAll()">Nullstill all fremgang</button>`;
+}
+
+function startSession(){
+  state.sessions++;saveState();
+  sessionQ=buildSession();
+  if(!sessionQ.length)sessionQ=shuffle([...QS]).slice(0,20);
+  sIdx=0;sOk=0;sNo=0;repeat=[];answered=false;curCard=null;done=false;
+  render();
+}
+
+function submitAnswer(val){
+  if(answered)return;
+  answered=true;
+  const q=curCard;
+  const cs=state.cards[q.id];
+  const ok=val===q.answer;
+  q._ok=ok;cs.seen++;
+  if(ok){sOk++;cs.correct++;cs.box=Math.min(5,cs.box+1);cs.due=today()+INTERVALS[cs.box-1]}
+  else{sNo++;cs.box=1;cs.due=today();repeat.push({...q})}
+  saveState();render();
+}
+
+function next(){
+  answered=false;sIdx++;
+  if(sIdx>=sessionQ.length&&repeat.length){
+    const add=repeat.splice(0,Math.min(3,repeat.length));
+    sessionQ.push(...shuffle(add));
+  }
+  if(sIdx>=sessionQ.length)done=true;
+  render();
+}
+
+function resetAll(){
+  if(!confirm("Nullstille all fremgang og starte fra scratch?"))return;
+  state=initState();saveState();startSession();
+}
+
+async function loadQuestions(){
+  try{
+    const res=await fetch("questions.csv");
+    if(!res.ok)throw new Error("HTTP "+res.status);
+    const text=await res.text();
+    QS=parseCSV(text);
+    if(!QS.length)throw new Error("Ingen spørsmål funnet i CSV-filen.");
+    state=loadState();
+    if(!state||!state.cards){state=initState()}
+    else{mergeNewQuestions()}
+    saveState();
+    document.getElementById("loading").style.display="none";
+    document.getElementById("app").style.display="block";
+    startSession();
+  }catch(e){
+    document.getElementById("loading").style.display="none";
+    document.body.innerHTML+=`<div class="error-box">
+      <strong>Kunne ikke laste questions.csv</strong>
+      Sjekk at filen ligger i samme mappe som index.html på GitHub.<br><br>Feil: ${e.message}
+    </div>`;
+  }
+}
+
+loadQuestions();
+</script>
+</body>
+</html>
